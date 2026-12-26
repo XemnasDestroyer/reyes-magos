@@ -1,730 +1,180 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Carta a los Reyes Magos | Lista de Regalos</title>
-    <!-- Tailwind CSS para diseño moderno y responsivo -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuente Inter y Playfair Display para un toque elegante -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <!-- Lucide Icons para iconografía limpia -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif'],
-                    },
-                    colors: {
-                        midnight: {
-                            950: '#070D19',
-                            900: '#0B132B',
-                            800: '#1C2541',
-                            700: '#2A365C',
-                        },
-                        gold: {
-                            300: '#F3E5AB',
-                            400: '#E6C26E',
-                            500: '#D4AF37',
-                            600: '#B5952F',
-                        },
-                        cream: {
-                            50: '#FAF8F5',
-                            100: '#F2ECE1',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Fondo sutil con estrellas y degradado azul noche */
-        body {
-            background-color: #0B132B;
-            background-image: 
-                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 2px),
-                radial-gradient(white, rgba(255,255,255,.1) 1px, transparent 1.5px),
-                radial-gradient(rgba(212, 175, 55, 0.25), rgba(212, 175, 55, 0.05) 1px, transparent 2px);
-            background-size: 550px 550px, 350px 350px, 250px 250px;
-            background-position: 0 0, 40px 60px, 130px 270px;
-        }
-        /* Scrollbar personalizada elegante */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #0B132B; }
-        ::-webkit-scrollbar-thumb { background: #2A365C; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
-        
-        /* Animación suave para modales y tarjetas */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fadeIn 0.35s ease-out forwards;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta a los Reyes Magos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, #090d16 65%, #04060a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .font-display {
+      font-family: 'Cinzel', serif;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #fde68a 0%, #d4af37 50%, #b45309 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+  </style>
 </head>
-<body class="text-cream-50 min-h-screen flex flex-col antialiased selection:bg-gold-500 selection:text-midnight-950">
+<body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
 
-    <!-- Notificación Toast (sin usar alert) -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-midnight-800 border border-gold-500/50 text-cream-50 px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3">
-            <i id="toast-icon" data-lucide="sparkles" class="w-5 h-5 text-gold-400"></i>
-            <span id="toast-message" class="text-sm font-medium">Acción completada</span>
-        </div>
-    </div>
-
-    <!-- Modal de confirmación para eliminar -->
-    <div id="delete-modal" class="fixed inset-0 z-50 bg-midnight-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-midnight-800 border border-gold-500/30 rounded-2xl p-6 max-w-sm w-full shadow-2xl animate-fade-in">
-            <div class="flex items-center gap-3 text-red-400 mb-3">
-                <i data-lucide="trash-2" class="w-6 h-6"></i>
-                <h3 class="font-serif text-xl font-bold text-cream-50">¿Eliminar regalo?</h3>
-            </div>
-            <p class="text-cream-100/80 text-sm mb-6">¿Estás seguro de que quieres quitar este deseo de tu carta a los Reyes Magos?</p>
-            <div class="flex justify-end gap-3">
-                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-cream-100 hover:bg-midnight-700 transition">Cancelar</button>
-                <button id="confirm-delete-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-500/20 text-red-300 border border-red-500/40 hover:bg-red-500 hover:text-white transition">Eliminar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Encabezado Principal -->
-    <header class="border-b border-gold-500/20 bg-midnight-900/80 backdrop-blur-md sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5 text-center md:text-left">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-lg shadow-gold-500/20 text-midnight-950 shrink-0">
-                    <!-- Icono SVG Corona de los Reyes Magos -->
-                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 18L4 6l5 4 3-6 3 6 5-4 2 12H2z"/>
-                        <path d="M2 21h20"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="font-serif text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500">
-                        Carta a los Reyes Magos
-                    </h1>
-                    <p class="text-xs sm:text-sm text-cream-100/70">Organiza tus deseos con vista previa de enlaces</p>
-                </div>
-            </div>
-
-            <!-- Botón rápido para abrir/cerrar formulario en móvil o hacer scroll -->
-            <button onclick="scrollToForm()" class="w-full md:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-midnight-950 font-semibold text-sm shadow-lg shadow-gold-500/20 hover:brightness-110 transition flex items-center justify-center gap-2">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                Añadir nuevo deseo
-            </button>
-        </div>
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+    <!-- Cabecera -->
+    <header class="text-center mb-10 sm:mb-12">
+      <p class="text-amber-300/90 tracking-[0.25em] uppercase text-xs sm:text-sm font-semibold mb-3">
+        ★ Lista de deseos · 6 de Enero ★
+      </p>
+      <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold gold-gradient mb-4">
+        Reyes Magos
+      </h1>
+      <p class="text-slate-300 max-w-xl mx-auto text-sm sm:text-base">
+        Una selección de ideas y enlaces con vista previa para ayudar a Sus Majestades de Oriente.
+      </p>
+      <div id="admin-badge" class="hidden mt-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-medium">
+        <span>Modo editor activo</span>
+        <span class="opacity-60">•</span>
+        <button id="export-btn" class="underline hover:text-white font-semibold">Exportar regalos.json</button>
+        <span class="opacity-60">•</span>
+        <button id="exit-admin-btn" class="underline hover:text-white">Ver como invitado</button>
+      </div>
     </header>
 
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Panel de administración (solo visible con #admin) -->
+    <section id="admin-panel" class="hidden glass rounded-2xl p-6 mb-10 shadow-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+        <h2 class="text-lg font-semibold text-amber-200">Añadir o editar regalo</h2>
+        <span class="text-xs text-slate-400">Al terminar, pulsa «Exportar regalos.json» y súbelo a GitHub</span>
+      </div>
 
-        <!-- Sección de Contadores / Resumen -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-midnight-800/80 border border-gold-500/20 rounded-2xl p-4 sm:p-5 backdrop-blur-sm">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs uppercase tracking-wider text-cream-100/60 font-medium">Total deseos</span>
-                    <i data-lucide="gift" class="w-4 h-4 text-gold-400"></i>
-                </div>
-                <p id="stat-total" class="text-2xl sm:text-3xl font-bold text-cream-50">0</p>
-            </div>
+      <form id="gift-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="hidden" id="edit-id" />
 
-            <div class="bg-midnight-800/80 border border-gold-500/20 rounded-2xl p-4 sm:p-5 backdrop-blur-sm">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs uppercase tracking-wider text-cream-100/60 font-medium">Pendientes</span>
-                    <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
-                </div>
-                <p id="stat-pending" class="text-2xl sm:text-3xl font-bold text-amber-300">0</p>
-            </div>
-
-            <div class="bg-midnight-800/80 border border-gold-500/20 rounded-2xl p-4 sm:p-5 backdrop-blur-sm">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs uppercase tracking-wider text-cream-100/60 font-medium">Comprados</span>
-                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-                </div>
-                <p id="stat-bought" class="text-2xl sm:text-3xl font-bold text-emerald-400">0</p>
-            </div>
-
-            <div class="bg-midnight-800/80 border border-gold-500/30 rounded-2xl p-4 sm:p-5 backdrop-blur-sm">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs uppercase tracking-wider text-gold-300/80 font-medium">Presupuesto est.</span>
-                    <i data-lucide="coins" class="w-4 h-4 text-gold-400"></i>
-                </div>
-                <p id="stat-budget" class="text-2xl sm:text-3xl font-bold text-gold-400">0 €</p>
-            </div>
-        </section>
-
-        <!-- Formulario para Añadir / Editar Regalo -->
-        <section id="form-section" class="bg-midnight-800/90 border border-gold-500/30 rounded-3xl p-5 sm:p-7 shadow-2xl">
-            <div class="flex items-center justify-between mb-5">
-                <h2 id="form-title" class="font-serif text-xl sm:text-2xl font-bold text-gold-300 flex items-center gap-2">
-                    <i data-lucide="sparkles" class="w-5 h-5 text-gold-400"></i>
-                    Añadir un nuevo regalo
-                </h2>
-                <button id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs sm:text-sm text-cream-100/70 hover:text-gold-300 underline transition">
-                    Cancelar edición
-                </button>
-            </div>
-
-            <form id="gift-form" class="space-y-5">
-                <input type="hidden" id="edit-id" value="">
-
-                <!-- Fila 1: URL + Botón Obtener Vista Previa -->
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <div class="flex-grow">
-                        <label for="gift-url" class="block text-xs font-medium text-cream-100/80 mb-1.5">Enlace del producto (URL)</label>
-                        <div class="relative">
-                            <i data-lucide="link" class="w-4 h-4 text-gold-400/70 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                            <input type="url" id="gift-url" placeholder="https://www.amazon.es/..." class="w-full bg-midnight-900 border border-midnight-700 focus:border-gold-400 rounded-xl pl-10 pr-4 py-2.5 text-sm text-cream-50 placeholder-cream-100/30 outline-none transition">
-                        </div>
-                    </div>
-                    <div class="sm:self-end">
-                        <button type="button" id="fetch-preview-btn" onclick="fetchLinkPreview()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-midnight-700 hover:bg-midnight-600 border border-gold-500/40 text-gold-300 font-medium text-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
-                            <i id="fetch-icon" data-lucide="wand-2" class="w-4 h-4"></i>
-                            <span id="fetch-text">Obtener vista previa</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Estado de carga o aviso de Microlink -->
-                <div id="preview-status" class="hidden text-xs px-3.5 py-2 rounded-xl"></div>
-
-                <!-- Fila 2: Título, Precio, Prioridad -->
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-                    <div class="md:col-span-6">
-                        <label for="gift-title" class="block text-xs font-medium text-cream-100/80 mb-1.5">Título del regalo *</label>
-                        <input type="text" id="gift-title" required placeholder="Ej: Auriculares inalámbricos con cancelación de ruido" class="w-full bg-midnight-900 border border-midnight-700 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-cream-50 placeholder-cream-100/30 outline-none transition">
-                    </div>
-
-                    <div class="md:col-span-3">
-                        <label for="gift-price" class="block text-xs font-medium text-cream-100/80 mb-1.5">Precio estimado (€)</label>
-                        <input type="number" id="gift-price" step="0.01" min="0" placeholder="0.00" class="w-full bg-midnight-900 border border-midnight-700 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-cream-50 placeholder-cream-100/30 outline-none transition">
-                    </div>
-
-                    <div class="md:col-span-3">
-                        <label for="gift-priority" class="block text-xs font-medium text-cream-100/80 mb-1.5">Prioridad</label>
-                        <select id="gift-priority" class="w-full bg-midnight-900 border border-midnight-700 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-cream-50 outline-none transition">
-                            <option value="Alta">Alta (Imprescindible)</option>
-                            <option value="Media" selected>Media</option>
-                            <option value="Baja">Baja (Por si acaso)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Fila 3: Imagen y Notas -->
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-                    <div class="md:col-span-5">
-                        <label for="gift-image" class="block text-xs font-medium text-cream-100/80 mb-1.5">URL de imagen (opcional)</label>
-                        <input type="url" id="gift-image" placeholder="https://.../imagen.jpg" class="w-full bg-midnight-900 border border-midnight-700 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-cream-50 placeholder-cream-100/30 outline-none transition">
-                    </div>
-
-                    <div class="md:col-span-7">
-                        <label for="gift-notes" class="block text-xs font-medium text-cream-100/80 mb-1.5">Notas o detalles (talla, color, descripción...)</label>
-                        <input type="text" id="gift-notes" placeholder="Ej: Color azul marino, talla M..." class="w-full bg-midnight-900 border border-midnight-700 focus:border-gold-400 rounded-xl px-4 py-2.5 text-sm text-cream-50 placeholder-cream-100/30 outline-none transition">
-                    </div>
-                </div>
-
-                <!-- Botón de Guardar -->
-                <div class="flex justify-end pt-2">
-                    <button type="submit" id="submit-btn" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-midnight-950 font-bold text-sm shadow-lg shadow-gold-500/20 hover:brightness-110 transition flex items-center justify-center gap-2">
-                        <i data-lucide="save" class="w-4 h-4"></i>
-                        <span id="submit-text">Guardar en la carta</span>
-                    </button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Barra de Filtros -->
-        <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gold-500/20 pb-4">
-            <h2 class="font-serif text-xl sm:text-2xl font-bold text-cream-50 flex items-center gap-2">
-                Mis Deseos
-                <span id="filtered-count" class="text-xs font-sans font-semibold bg-midnight-700 text-gold-300 px-2.5 py-1 rounded-full">0</span>
-            </h2>
-
-            <div class="flex flex-wrap items-center gap-3">
-                <div class="flex items-center gap-2">
-                    <label for="filter-priority" class="text-xs text-cream-100/70">Prioridad:</label>
-                    <select id="filter-priority" onchange="renderGifts()" class="bg-midnight-800 border border-midnight-700 rounded-lg px-3 py-1.5 text-xs text-cream-50 outline-none focus:border-gold-400">
-                        <option value="Todas">Todas</option>
-                        <option value="Alta">Alta</option>
-                        <option value="Media">Media</option>
-                        <option value="Baja">Baja</option>
-                    </select>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <label for="filter-status" class="text-xs text-cream-100/70">Estado:</label>
-                    <select id="filter-status" onchange="renderGifts()" class="bg-midnight-800 border border-midnight-700 rounded-lg px-3 py-1.5 text-xs text-cream-50 outline-none focus:border-gold-400">
-                        <option value="Todos">Todos</option>
-                        <option value="Pendiente">Pendientes</option>
-                        <option value="Comprado">Reservados / Comprados</option>
-                    </select>
-                </div>
-            </div>
-        </section>
-
-        <!-- Grid de Tarjetas de Regalos -->
-        <section id="gifts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Las tarjetas se inyectan dinámicamente con JavaScript -->
-        </section>
-
-        <!-- Estado vacío -->
-        <div id="empty-state" class="hidden text-center py-16 px-4 bg-midnight-800/40 rounded-3xl border border-dashed border-gold-500/20">
-            <i data-lucide="sparkles" class="w-12 h-12 text-gold-400/50 mx-auto mb-3"></i>
-            <h3 class="font-serif text-xl text-cream-50 mb-1">No hay regalos que mostrar</h3>
-            <p class="text-sm text-cream-100/60">Añade tu primer deseo arriba o cambia los filtros seleccionados.</p>
+        <div class="md:col-span-2 flex flex-col sm:flex-row gap-2">
+          <input
+            type="url"
+            id="gift-url"
+            required
+            placeholder="https://... (pega el enlace del regalo)"
+            class="flex-1 rounded-xl bg-slate-900/80 border border-slate-700 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+          />
+          <button
+            type="button"
+            id="fetch-preview-btn"
+            class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-200 text-sm font-medium transition shrink-0"
+          >
+            Obtener vista previa
+          </button>
         </div>
 
-    </main>
+        <input
+          type="text"
+          id="gift-title"
+          required
+          placeholder="Título del regalo"
+          class="rounded-xl bg-slate-900/80 border border-slate-700 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+        />
 
-    <!-- Pie de página -->
-    <footer class="border-t border-gold-500/20 bg-midnight-950/60 py-6 mt-12">
-        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-cream-100/50 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <p>✨ Carta a los Reyes Magos • Tus datos se guardan automáticamente en tu navegador (localStorage)</p>
-            <button onclick="resetDemoData()" class="hover:text-gold-300 underline transition">Restaurar ejemplos de demostración</button>
+        <input
+          type="text"
+          id="gift-price"
+          placeholder="Precio aproximado (ej. 49,95 €)"
+          class="rounded-xl bg-slate-900/80 border border-slate-700 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+        />
+
+        <input
+          type="url"
+          id="gift-image"
+          placeholder="URL de imagen (opcional si falla la previa)"
+          class="md:col-span-2 rounded-xl bg-slate-900/80 border border-slate-700 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+        />
+
+        <textarea
+          id="gift-note"
+          rows="2"
+          placeholder="Nota opcional (talla, color, modelo...)"
+          class="md:col-span-2 rounded-xl bg-slate-900/80 border border-slate-700 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+        ></textarea>
+
+        <div class="md:col-span-2 flex flex-wrap items-center gap-3 pt-1">
+          <button
+            type="submit"
+            id="save-btn"
+            class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-semibold text-sm transition"
+          >
+            Guardar en la lista
+          </button>
+          <button
+            type="button"
+            id="cancel-edit-btn"
+            class="hidden px-4 py-2.5 rounded-xl border border-slate-600 text-slate-300 hover:text-white text-sm"
+          >
+            Cancelar edición
+          </button>
+          <span id="status-msg" class="text-xs text-amber-300 ml-1"></span>
         </div>
+      </form>
+    </section>
+
+    <!-- Estado de carga / error -->
+    <div id="loading-state" class="text-center py-16 text-slate-400 text-sm">
+      Cargando lista de regalos...
+    </div>
+
+    <div id="empty-state" class="hidden glass rounded-2xl p-10 text-center text-slate-300">
+      <p class="text-lg font-medium text-amber-200 mb-2">Todavía no hay regalos en la lista</p>
+      <p class="text-sm text-slate-400">
+        Si eres el administrador, añade <code class="text-amber-300">#admin</code> al final de la URL para empezar a añadir enlaces.
+      </p>
+    </div>
+
+    <!-- Cuadrícula de regalos -->
+    <main id="gifts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></main>
+
+    <footer class="mt-16 text-center text-xs text-slate-500">
+      <p>Hecho con ilusión para la noche de Reyes ✨</p>
     </footer>
+  </div>
 
-    <script>
-        // Clave para guardar en localStorage
-        const STORAGE_KEY = 'reyes_magos_wishlist_v1';
+  <script>
+    const isAdmin = window.location.hash === '#admin';
+    let gifts = [];
 
-        // Imagen de respaldo elegante cuando no hay vista previa
-        const FALLBACK_IMAGE = 'https://placehold.co/600x400/1C2541/E6C26E?text=Deseo+de+Reyes+Magos';
+    const adminBadge = document.getElementById('admin-badge');
+    const adminPanel = document.getElementById('admin-panel');
+    const giftsGrid = document.getElementById('gifts-grid');
+    const loadingState = document.getElementById('loading-state');
+    const emptyState = document.getElementById('empty-state');
+    const statusMsg = document.getElementById('status-msg');
 
-        // Regalos de ejemplo precargados
-        const DEMO_GIFTS = [
-            {
-                id: 'demo-1',
-                title: 'Libro: El Principito (Edición Ilustrada Especial)',
-                url: 'https://www.casadellibro.com/',
-                image: 'https://placehold.co/600x400/1C2541/F3E5AB?text=Edicion+Especial+Libro',
-                price: 24.95,
-                priority: 'Alta',
-                notes: 'Tapa dura con ilustraciones en acuarela y detalles dorados.',
-                bought: false
-            },
-            {
-                id: 'demo-2',
-                title: 'Bufanda de lana merino color crema',
-                url: 'https://www.zara.com/es/',
-                image: 'https://placehold.co/600x400/2A365C/FAF8F5?text=Bufanda+Lana+Merino',
-                price: 39.95,
-                priority: 'Media',
-                notes: 'Suave y calentita para el invierno en Galicia.',
-                bought: true
-            },
-            {
-                id: 'demo-3',
-                title: 'Cafetera Italiana Clásica de Acero Inoxidable',
-                url: 'https://www.amazon.es/',
-                image: 'https://placehold.co/600x400/0B132B/D4AF37?text=Cafetera+Italiana',
-                price: 34.50,
-                priority: 'Baja',
-                notes: 'Tamaño de 6 tazas, apta para inducción.',
-                bought: false
-            }
-        ];
-
-        // Estado en memoria
-        let gifts = [];
-        let giftToDeleteId = null;
-
-        // Cargar datos al iniciar la página
-        window.onload = function () {
-            loadGifts();
-            renderGifts();
-            lucide.createIcons();
-        };
-
-        // Cargar desde localStorage o usar los de ejemplo
-        function loadGifts() {
-            try {
-                const stored = localStorage.getItem(STORAGE_KEY);
-                if (stored) {
-                    gifts = JSON.parse(stored);
-                } else {
-                    gifts = [...DEMO_GIFTS];
-                    saveGifts();
-                }
-            } catch (error) {
-                console.error('Error al cargar localStorage:', error);
-                gifts = [...DEMO_GIFTS];
-            }
-        }
-
-        // Guardar en localStorage
-        function saveGifts() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(gifts));
-            } catch (error) {
-                console.error('Error al guardar en localStorage:', error);
-                showToast('No se pudieron guardar los cambios', 'alert-circle');
-            }
-        }
-
-        // Restaurar ejemplos
-        function resetDemoData() {
-            gifts = [...DEMO_GIFTS];
-            saveGifts();
-            renderGifts();
-            showToast('Ejemplos de demostración restaurados', 'sparkles');
-        }
-
-        // Obtener vista previa automática con la API pública de Microlink
-        async function fetchLinkPreview() {
-            const urlInput = document.getElementById('gift-url');
-            const url = urlInput.value.trim();
-            const statusEl = document.getElementById('preview-status');
-            const btnText = document.getElementById('fetch-text');
-            const btn = document.getElementById('fetch-preview-btn');
-
-            if (!url) {
-                showPreviewStatus('Pega primero un enlace válido (ej: https://...)', 'warning');
-                urlInput.focus();
-                return;
-            }
-
-            // Validar formato básico de URL
-            try {
-                new URL(url);
-            } catch {
-                showPreviewStatus('El enlace no parece válido. Asegúrate de incluir https://', 'error');
-                return;
-            }
-
-            // Estado de carga
-            btn.disabled = true;
-            btnText.textContent = 'Buscando...';
-            showPreviewStatus('Conectando con Microlink para obtener la vista previa...', 'loading');
-
-            try {
-                const apiUrl = `https://api.microlink.io/?url=${encodeURIComponent(url)}`;
-                const response = await fetch(apiUrl);
-                if (!response.ok) throw new Error('Error en la respuesta del servidor');
-
-                const result = await response.json();
-
-                if (result.status === 'success' && result.data) {
-                    const data = result.data;
-                    let filledCount = 0;
-
-                    if (data.title) {
-                        document.getElementById('gift-title').value = data.title;
-                        filledCount++;
-                    }
-                    if (data.image && data.image.url) {
-                        document.getElementById('gift-image').value = data.image.url;
-                        filledCount++;
-                    }
-                    if (data.description) {
-                        const notesEl = document.getElementById('gift-notes');
-                        if (!notesEl.value) {
-                            notesEl.value = data.description.slice(0, 140) + (data.description.length > 140 ? '...' : '');
-                        }
-                    }
-
-                    if (filledCount > 0) {
-                        showPreviewStatus('¡Vista previa obtenida con éxito! Revisa o añade el precio estimado.', 'success');
-                        showToast('Datos del enlace cargados', 'wand-2');
-                    } else {
-                        showPreviewStatus('La web no devolvió título ni imagen. Puedes rellenarlos manualmente.', 'warning');
-                    }
-                } else {
-                    showPreviewStatus('No se pudo extraer la vista previa de esta web. Rellena los campos manualmente.', 'warning');
-                }
-            } catch (error) {
-                console.error('Error Microlink:', error);
-                showPreviewStatus('No se pudo conectar con la vista previa automática (algunas tiendas bloquean bots). Puedes escribir los datos manualmente.', 'error');
-            } finally {
-                btn.disabled = false;
-                btnText.textContent = 'Obtener vista previa';
-            }
-        }
-
-        // Mostrar aviso debajo de la barra de URL
-        function showPreviewStatus(msg, type) {
-            const statusEl = document.getElementById('preview-status');
-            statusEl.classList.remove('hidden', 'bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30', 'bg-amber-500/15', 'text-amber-300', 'border-amber-500/30', 'bg-red-500/15', 'text-red-300', 'border-red-500/30', 'bg-midnight-700', 'text-cream-100');
-            statusEl.classList.add('border');
-
-            if (type === 'success') {
-                statusEl.classList.add('bg-emerald-500/15', 'text-emerald-300', 'border-emerald-500/30');
-            } else if (type === 'warning') {
-                statusEl.classList.add('bg-amber-500/15', 'text-amber-300', 'border-amber-500/30');
-            } else if (type === 'error') {
-                statusEl.classList.add('bg-red-500/15', 'text-red-300', 'border-red-500/30');
-            } else {
-                statusEl.classList.add('bg-midnight-700', 'text-cream-100', 'border-gold-500/20');
-            }
-            statusEl.textContent = msg;
-        }
-
-        // Manejar envío del formulario (Crear o Editar)
-        document.getElementById('gift-form').addEventListener('submit', function (e) {
-            e.preventDefault();
-
-            const editId = document.getElementById('edit-id').value;
-            const title = document.getElementById('gift-title').value.trim();
-            const url = document.getElementById('gift-url').value.trim();
-            const image = document.getElementById('gift-image').value.trim();
-            const price = parseFloat(document.getElementById('gift-price').value) || 0;
-            const priority = document.getElementById('gift-priority').value;
-            const notes = document.getElementById('gift-notes').value.trim();
-
-            if (!title) return;
-
-            if (editId) {
-                // Actualizar existente
-                const index = gifts.findIndex(g => g.id === editId);
-                if (index !== -1) {
-                    gifts[index] = {
-                        ...gifts[index],
-                        title,
-                        url,
-                        image,
-                        price,
-                        priority,
-                        notes
-                    };
-                    showToast('Regalo actualizado correctamente', 'check');
-                }
-            } else {
-                // Crear nuevo
-                const newGift = {
-                    id: 'gift-' + Date.now(),
-                    title,
-                    url,
-                    image,
-                    price,
-                    priority,
-                    notes,
-                    bought: false
-                };
-                gifts.unshift(newGift);
-                showToast('¡Deseo añadido a la carta!', 'gift');
-            }
-
-            saveGifts();
-            resetForm();
-            renderGifts();
-        });
-
-        // Cargar un regalo en el formulario para editarlo
-        function editGift(id) {
-            const gift = gifts.find(g => g.id === id);
-            if (!gift) return;
-
-            document.getElementById('edit-id').value = gift.id;
-            document.getElementById('gift-title').value = gift.title;
-            document.getElementById('gift-url').value = gift.url || '';
-            document.getElementById('gift-image').value = gift.image || '';
-            document.getElementById('gift-price').value = gift.price > 0 ? gift.price : '';
-            document.getElementById('gift-priority').value = gift.priority;
-            document.getElementById('gift-notes').value = gift.notes || '';
-
-            document.getElementById('form-title').innerHTML = '<i data-lucide="pencil" class="w-5 h-5 text-gold-400"></i> Editar regalo';
-            document.getElementById('submit-text').textContent = 'Guardar cambios';
-            document.getElementById('cancel-edit-btn').classList.remove('hidden');
-
-            scrollToForm();
-            lucide.createIcons();
-        }
-
-        // Limpiar formulario
-        function resetForm() {
-            document.getElementById('gift-form').reset();
-            document.getElementById('edit-id').value = '';
-            document.getElementById('form-title').innerHTML = '<i data-lucide="sparkles" class="w-5 h-5 text-gold-400"></i> Añadir un nuevo regalo';
-            document.getElementById('submit-text').textContent = 'Guardar en la carta';
-            document.getElementById('cancel-edit-btn').classList.add('hidden');
-            document.getElementById('preview-status').classList.add('hidden');
-            lucide.createIcons();
-        }
-
-        // Marcar / desmarcar como comprado
-        function toggleBought(id) {
-            const gift = gifts.find(g => g.id === id);
-            if (!gift) return;
-            gift.bought = !gift.bought;
-            saveGifts();
-            renderGifts();
-            showToast(gift.bought ? 'Marcado como reservado / comprado' : 'Devuelto a pendientes', 'check-circle-2');
-        }
-
-        // Abrir modal de eliminación
-        function askDeleteGift(id) {
-            giftToDeleteId = id;
-            const modal = document.getElementById('delete-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeDeleteModal() {
-            giftToDeleteId = null;
-            const modal = document.getElementById('delete-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        document.getElementById('confirm-delete-btn').addEventListener('click', function () {
-            if (!giftToDeleteId) return;
-            gifts = gifts.filter(g => g.id !== giftToDeleteId);
-            saveGifts();
-            renderGifts();
-            closeDeleteModal();
-            showToast('Regalo eliminado de la lista', 'trash-2');
-        });
-
-        // Actualizar contadores superiores
-        function updateStats() {
-            const total = gifts.length;
-            const bought = gifts.filter(g => g.bought).length;
-            const pending = total - bought;
-            const budget = gifts.reduce((sum, g) => sum + (Number(g.price) || 0), 0);
-
-            document.getElementById('stat-total').textContent = total;
-            document.getElementById('stat-pending').textContent = pending;
-            document.getElementById('stat-bought').textContent = bought;
-            document.getElementById('stat-budget').textContent = budget.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
-        }
-
-        // Renderizar tarjetas aplicando filtros
-        function renderGifts() {
-            updateStats();
-
-            const grid = document.getElementById('gifts-grid');
-            const emptyState = document.getElementById('empty-state');
-            const priorityFilter = document.getElementById('filter-priority').value;
-            const statusFilter = document.getElementById('filter-status').value;
-
-            const filtered = gifts.filter(gift => {
-                const matchPriority = priorityFilter === 'Todas' || gift.priority === priorityFilter;
-                const matchStatus = statusFilter === 'Todos' || 
-                    (statusFilter === 'Pendiente' && !gift.bought) || 
-                    (statusFilter === 'Comprado' && gift.bought);
-                return matchPriority && matchStatus;
-            });
-
-            document.getElementById('filtered-count').textContent = filtered.length;
-            grid.innerHTML = '';
-
-            if (filtered.length === 0) {
-                emptyState.classList.remove('hidden');
-                return;
-            }
-            emptyState.classList.add('hidden');
-
-            filtered.forEach(gift => {
-                const priorityStyles = {
-                    'Alta': 'bg-red-500/20 text-red-300 border-red-500/40',
-                    'Media': 'bg-gold-500/20 text-gold-300 border-gold-500/40',
-                    'Baja': 'bg-sky-500/20 text-sky-300 border-sky-500/40'
-                };
-
-                const card = document.createElement('article');
-                card.className = `group bg-midnight-800/90 border ${gift.bought ? 'border-emerald-500/40 opacity-80' : 'border-gold-500/20 hover:border-gold-400/60'} rounded-2xl overflow-hidden flex flex-col shadow-xl transition-all duration-300 animate-fade-in`;
-
-                const imgSrc = gift.image || FALLBACK_IMAGE;
-                const formattedPrice = gift.price > 0 
-                    ? Number(gift.price).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' }) 
-                    : 'Sin precio';
-
-                card.innerHTML = `
-                    <!-- Imagen de vista previa -->
-                    <div class="relative h-48 bg-midnight-900 overflow-hidden">
-                        <img src="${imgSrc}" alt="${escapeHtml(gift.title)}" onerror="this.src='${FALLBACK_IMAGE}'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        
-                        <!-- Etiqueta de Prioridad -->
-                        <span class="absolute top-3 left-3 text-[11px] font-semibold px-2.5 py-1 rounded-full border backdrop-blur-md ${priorityStyles[gift.priority] || priorityStyles['Media']}">
-                            ${gift.priority}
-                        </span>
-
-                        <!-- Badge Comprado -->
-                        ${gift.bought ? `
-                            <span class="absolute top-3 right-3 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-600/90 text-white shadow flex items-center gap-1">
-                                <i data-lucide="check" class="w-3 h-3"></i> Comprado
-                            </span>
-                        ` : ''}
-                    </div>
-
-                    <!-- Contenido -->
-                    <div class="p-5 flex-grow flex flex-col justify-between gap-4">
-                        <div>
-                            <div class="flex items-start justify-between gap-2 mb-2">
-                                <h3 class="font-serif text-lg font-bold leading-snug ${gift.bought ? 'line-through text-cream-100/50' : 'text-cream-50'}">
-                                    ${escapeHtml(gift.title)}
-                                </h3>
-                            </div>
-
-                            ${gift.notes ? `<p class="text-xs text-cream-100/70 line-clamp-2 mb-3">${escapeHtml(gift.notes)}</p>` : ''}
-
-                            <div class="flex items-center justify-between text-sm pt-1">
-                                <span class="font-bold text-gold-400">${formattedPrice}</span>
-                                ${gift.url ? `
-                                    <a href="${gift.url}" target="_blank" rel="noopener noreferrer" class="text-xs text-cream-100/80 hover:text-gold-300 flex items-center gap-1 underline underline-offset-2 transition">
-                                        Ver enlace <i data-lucide="external-link" class="w-3 h-3"></i>
-                                    </a>
-                                ` : '<span class="text-xs text-cream-100/30">Sin enlace</span>'}
-                            </div>
-                        </div>
-
-                        <!-- Acciones -->
-                        <div class="flex items-center justify-between gap-2 pt-3 border-t border-midnight-700/80">
-                            <button onclick="toggleBought('${gift.id}')" class="flex-grow py-2 px-3 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${gift.bought ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30' : 'bg-midnight-700 hover:bg-gold-500 hover:text-midnight-950 text-cream-100'}">
-                                <i data-lucide="${gift.bought ? 'rotate-ccw' : 'check-circle-2'}" class="w-3.5 h-3.5"></i>
-                                ${gift.bought ? 'Desmarcar' : 'Marcar comprado'}
-                            </button>
-
-                            <button onclick="editGift('${gift.id}')" title="Editar regalo" class="p-2 rounded-xl bg-midnight-700 hover:bg-midnight-600 text-cream-100/80 hover:text-gold-300 transition">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                            </button>
-
-                            <button onclick="askDeleteGift('${gift.id}')" title="Eliminar regalo" class="p-2 rounded-xl bg-midnight-700 hover:bg-red-500/20 text-cream-100/80 hover:text-red-300 transition">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-                grid.appendChild(card);
-            });
-
-            lucide.createIcons();
-        }
-
-        // Scroll suave hacia el formulario
-        function scrollToForm() {
-            document.getElementById('form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-
-        // Escapar HTML para evitar inyección de código
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        // Mostrar notificación toast temporal
-        let toastTimeout;
-        function showToast(message, iconName = 'sparkles') {
-            const toast = document.getElementById('toast');
-            const msgEl = document.getElementById('toast-message');
-            const iconEl = document.getElementById('toast-icon');
-
-            msgEl.textContent = message;
-            iconEl.setAttribute('data-lucide', iconName);
-            lucide.createIcons();
-
-            toast.classList.remove('translate-y-24', 'opacity-0');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('translate-y-24', 'opacity-0');
-            }, 3000);
-        }
-    </script>
-</body>
-</html>
+    const form = document.getElementById('gift-form');
+    const editIdInput = document.getElementById('edit-id');
+    const urlInput = document.getElementById('gift-url');
+    const titleInput = document.getElementById('gift-title');
+    const priceInput = document.getElementById('gift-price');
+    const imageInput = document.getElementById('gift-image');
+    const noteInput = document.getElementById('gift-note');
+    const fetchBtn = document.getElementById('fetch-preview-btn');
+    const cancelEditBtn = document.getElementById('cancel-edit-btn');
+    const exportBtn = document.getElementById('
