@@ -30,5 +30,13 @@
     "imagen": "./img/berserk-master-01.jpg",
     "precio": "47,50 €",
     "nota": "Revisar precio exacto en Amazon (PVPR habitual 50,00 €)."
+  },
+  {
+    "id": "logitech-brio-100",
+    "titulo": "Logitech Brio 100 Webcam Full HD 1080p",
+    "url": "https://www.amazon.es/Logitech-equilibrio-iluminaci%C3%B3n-autom%C3%A1tico-privacidad/dp/B0CDGHRV61/",
+    "imagen": "./img/camara_web.jpg",
+    "precio": "27,99 €",
+    "nota": "1080p, micrófono integrado y tapa de privacidad. Revisar precio exacto en Amazon."
   }
 ]
