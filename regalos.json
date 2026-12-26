@@ -44,7 +44,7 @@
     "titulo": "Transportín ventilado portátil para mascotas",
     "url": "https://www.amazon.es/Mascotas-Transport%C3%ADn-Ventilado-port%C3%A1til-Transporte/dp/B0C69K1J26/",
     "imagen": "./img/transportin-mascotas.jpg",
-    "precio": "",
+    "precio": "25 €",
     "nota": "Revisar título, precio exacto y medidas en Amazon."
   },
   {
@@ -52,7 +52,7 @@
     "titulo": "JAYO Filamento TPU Flexible 1.75 mm",
     "url": "https://www.amazon.es/JAYO-Filamento-TPU-Flexible-1-75/dp/B08BYKJ22J/",
     "imagen": "./img/tpu.jpg",
-    "precio": "",
+    "precio": "11,60 €",
     "nota": "Revisar color, peso de bobina y precio exacto en Amazon."
   }
 ]
