@@ -22,5 +22,13 @@
     "imagen": "./img/jogflow-negro.jpg",
     "precio": "24,99 €",
     "nota": "Color negro."
+  },
+  {
+    "id": "berserk-master-01",
+    "titulo": "Berserk Master 01 - Kentaro Miura",
+    "url": "https://www.amazon.es/Berserk-master-01-KENTARO-MIURA/dp/B0GZQH14DW/",
+    "imagen": "./img/berserk-master-01.jpg",
+    "precio": "47,50 €",
+    "nota": "Revisar precio exacto en Amazon (PVPR habitual 50,00 €)."
   }
 ]
