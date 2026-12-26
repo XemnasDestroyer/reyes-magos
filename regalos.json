@@ -54,5 +54,29 @@
     "imagen": "./img/tpu.jpg",
     "precio": "11,60 €",
     "nota": "Revisar color, peso de bobina y precio exacto en Amazon."
+  },
+  {
+    "id": "mizuno-team-kneepad",
+    "titulo": "Mizuno Team Kneepad (Rodilleras)",
+    "url": "https://www.amazon.es/dp/B017XYN4CG/",
+    "imagen": "./img/mizuno-team-kneepad.jpg",
+    "precio": "22,00 €",
+    "nota": "Talla M en negro"
+  },
+  {
+    "id": "islas-de-la-ascuaoscura",
+    "titulo": "Islas de la Ascuaoscura - Brandon Sanderson (Nova)",
+    "url": "https://www.amazon.es/dp/8419260576/",
+    "imagen": "./img/islas-de-la-ascuaoscura.jpg",
+    "precio": "25,56 €",
+    "nota": ""
+  },
+  {
+    "id": "regalo-b0fws3llfv",
+    "titulo": "Cama calefactada para Gatos",
+    "url": "https://www.amazon.es/dp/B0FWS3LLFV/",
+    "imagen": "./img/cama_gatos.jpg",
+    "precio": "39 €",
+    "nota": ""
   }
 ]
