@@ -36,6 +36,35 @@
       border-color: rgba(251, 191, 36, 0.55);
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
     }
+    .pill-active {
+      background: linear-gradient(135deg, #fde68a 0%, #d4af37 100%);
+      color: #090d16;
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.28);
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #1c1917 !important;
+      }
+      header .no-print,
+      #admin-panel,
+      #loading-state,
+      #empty-state,
+      #view-regalos,
+      .no-print {
+        display: none !important;
+      }
+      #view-carta {
+        display: block !important;
+      }
+      .carta-paper {
+        background: #ffffff !important;
+        color: #1c1917 !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-400/30 selection:text-amber-100">
@@ -49,10 +78,41 @@
       <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold gold-gradient mb-4">
         Reyes Magos
       </h1>
+
+      <!-- Selector de 2 píldoras justo debajo del título -->
+      <div class="no-print flex justify-center mb-5">
+        <div
+          role="tablist"
+          aria-label="Seleccionar vista"
+          class="inline-flex items-center p-1 rounded-full glass"
+        >
+          <button
+            type="button"
+            id="pill-regalos"
+            role="tab"
+            aria-selected="true"
+            data-view="regalos"
+            class="pill-btn pill-active px-5 py-2 rounded-full text-sm font-semibold transition"
+          >
+            regalos
+          </button>
+          <button
+            type="button"
+            id="pill-carta"
+            role="tab"
+            aria-selected="false"
+            data-view="carta"
+            class="pill-btn px-5 py-2 rounded-full text-sm font-semibold text-slate-300 hover:text-amber-200 transition"
+          >
+            carta
+          </button>
+        </div>
+      </div>
+
       <p class="text-slate-300 max-w-xl mx-auto text-sm sm:text-base">
         Una selección de ideas y enlaces con vista previa para ayudar a Sus Majestades de Oriente.
       </p>
-      <div id="admin-badge" class="hidden mt-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-medium">
+      <div id="admin-badge" class="no-print hidden mt-5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-medium">
         <span>Modo editor activo</span>
         <span class="opacity-60">•</span>
         <button id="export-btn" class="underline hover:text-white font-semibold">Exportar regalos.json</button>
@@ -104,9 +164,9 @@
         />
 
         <input
-          type="url"
+          type="text"
           id="gift-image"
-          placeholder="URL de imagen (opcional si falla la previa)"
+          placeholder="URL o ruta local de imagen (ej. ./img/regalo.jpg)"
           class="md:col-span-2 rounded-xl bg-slate-900/80 border border-slate-700 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
         />
 
@@ -149,23 +209,77 @@
       </p>
     </div>
 
-    <!-- Cuadrícula de regalos -->
-    <main id="gifts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></main>
+    <!-- Apartado 1: Cuadrícula de regalos -->
+    <main id="view-regalos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></main>
 
-    <footer class="mt-16 text-center text-xs text-slate-500">
+    <!-- Apartado 2: Carta a los Reyes Magos -->
+    <section id="view-carta" class="hidden">
+      <article class="carta-paper glass max-w-3xl mx-auto rounded-3xl p-7 sm:p-11 shadow-2xl">
+        <div class="flex items-center justify-between gap-4 border-b border-amber-400/20 pb-5 mb-6">
+          <div>
+            <p class="text-amber-300/80 uppercase tracking-[0.2em] text-xs font-semibold">Oriente · 6 de Enero</p>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold gold-gradient mt-1">
+              Queridos Reyes Magos,
+            </h2>
+          </div>
+          <span class="text-3xl" aria-hidden="true">👑</span>
+        </div>
+
+        <p contenteditable="true" class="text-slate-200 leading-relaxed mb-5 outline-none focus:ring-1 focus:ring-amber-400/40 rounded-lg px-1">
+          Este año me he portado bastante bien y os dejo por aquí mis ideas de regalos, con sus notas y referencias por si Sus Majestades necesitan una pista:
+        </p>
+
+        <ul id="carta-list" class="space-y-3 mb-6"></ul>
+
+        <p contenteditable="true" class="text-slate-200 leading-relaxed mb-6 outline-none focus:ring-1 focus:ring-amber-400/40 rounded-lg px-1">
+          Muchas gracias por el viaje, por los camellos y por traer lo que buenamente podáis.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-amber-400/20">
+          <p class="font-display text-amber-200 text-lg">Con cariño,</p>
+          <div class="no-print flex items-center gap-2">
+            <button
+              type="button"
+              id="copy-letter-btn"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/35 text-amber-200 text-xs sm:text-sm font-medium transition"
+            >
+              Copiar carta
+            </button>
+            <button
+              type="button"
+              id="print-letter-btn"
+              class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 text-xs sm:text-sm font-semibold transition"
+            >
+              Imprimir / PDF
+            </button>
+          </div>
+        </div>
+        <p id="letter-status" class="no-print text-xs text-amber-300 mt-3"></p>
+      </article>
+    </section>
+
+    <footer class="no-print mt-16 text-center text-xs text-slate-500">
       <p>Hecho con ilusión para la noche de Reyes ✨</p>
     </footer>
   </div>
 
   <script>
     let gifts = [];
+    let currentView = 'regalos';
 
     const adminBadge = document.getElementById('admin-badge');
     const adminPanel = document.getElementById('admin-panel');
-    const giftsGrid = document.getElementById('gifts-grid');
+    const giftsGrid = document.getElementById('view-regalos');
+    const cartaSection = document.getElementById('view-carta');
+    const cartaList = document.getElementById('carta-list');
     const loadingState = document.getElementById('loading-state');
     const emptyState = document.getElementById('empty-state');
     const statusMsg = document.getElementById('status-msg');
+
+    const pillButtons = document.querySelectorAll('.pill-btn');
+    const copyLetterBtn = document.getElementById('copy-letter-btn');
+    const printLetterBtn = document.getElementById('print-letter-btn');
+    const letterStatus = document.getElementById('letter-status');
 
     const form = document.getElementById('gift-form');
     const editIdInput = document.getElementById('edit-id');
@@ -179,11 +293,39 @@
     const exportBtn = document.getElementById('export-btn');
     const exitAdminBtn = document.getElementById('exit-admin-btn');
 
-    function updateAdminVisibility() {
-      const active = window.location.hash === '#admin';
-      adminBadge.classList.toggle('hidden', !active);
-      adminPanel.classList.toggle('hidden', !active);
+    function setView(viewName) {
+      currentView = viewName === 'carta' ? 'carta' : 'regalos';
+
+      pillButtons.forEach((btn) => {
+        const active = btn.dataset.view === currentView;
+        btn.setAttribute('aria-selected', String(active));
+        btn.classList.toggle('pill-active', active);
+        btn.classList.toggle('text-slate-300', !active);
+        btn.classList.toggle('hover:text-amber-200', !active);
+      });
+
+      updateVisibility();
+    }
+
+    function updateVisibility() {
+      const adminMode = window.location.hash === '#admin';
+      adminBadge.classList.toggle('hidden', !adminMode);
+      adminPanel.classList.toggle('hidden', !adminMode);
+
+      if (loadingState.classList.contains('hidden')) {
+        if (gifts.length === 0) {
+          emptyState.classList.remove('hidden');
+          giftsGrid.classList.add('hidden');
+          cartaSection.classList.add('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+          giftsGrid.classList.toggle('hidden', currentView !== 'regalos');
+          cartaSection.classList.toggle('hidden', currentView !== 'carta');
+        }
+      }
+
       renderGifts();
+      renderCarta();
     }
 
     async function autoFetchMissingPreviews() {
@@ -213,7 +355,7 @@
         console.warn('Cargando lista vacía:', err.message);
       } finally {
         loadingState.classList.add('hidden');
-        renderGifts();
+        updateVisibility();
         autoFetchMissingPreviews();
       }
     }
@@ -238,12 +380,6 @@
     function renderGifts() {
       const adminMode = window.location.hash === '#admin';
       giftsGrid.innerHTML = '';
-
-      if (gifts.length === 0) {
-        emptyState.classList.remove('hidden');
-        return;
-      }
-      emptyState.classList.add('hidden');
 
       gifts.forEach((gift) => {
         const card = document.createElement('article');
@@ -297,6 +433,58 @@
       });
     }
 
+    function renderCarta() {
+      cartaList.innerHTML = '';
+
+      gifts.forEach((gift, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-3 rounded-xl bg-slate-900/55 border border-amber-400/15 px-4 py-3';
+        const pricePart = gift.precio
+          ? ` <span class="text-amber-300 font-semibold">(${escapeHtml(gift.precio)})</span>`
+          : '';
+        const notePart = gift.nota
+          ? `<p class="text-xs text-slate-400 mt-0.5">${escapeHtml(gift.nota)}</p>`
+          : '';
+
+        li.innerHTML = `
+          <span class="text-amber-300 font-semibold text-sm mt-0.5">${idx + 1}.</span>
+          <div class="flex-1">
+            <span class="font-medium text-white">${escapeHtml(gift.titulo)}</span>${pricePart}
+            ${notePart}
+          </div>
+        `;
+        cartaList.appendChild(li);
+      });
+    }
+
+    pillButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setView(btn.dataset.view));
+    });
+
+    copyLetterBtn.addEventListener('click', async () => {
+      const article = cartaSection.querySelector('article');
+      const lines = [
+        'Queridos Reyes Magos,',
+        '',
+        article.querySelectorAll('p[contenteditable]')[0].innerText.trim(),
+        '',
+        ...gifts.map((g, i) => `${i + 1}. ${g.titulo}${g.precio ? ` (${g.precio})` : ''}${g.nota ? ` — ${g.nota}` : ''}`),
+        '',
+        article.querySelectorAll('p[contenteditable]')[1].innerText.trim(),
+        'Con cariño,'
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        letterStatus.textContent = 'Carta copiada al portapapeles.';
+      } catch {
+        letterStatus.textContent = 'No se pudo copiar automáticamente; selecciona el texto de la carta.';
+      }
+    });
+
+    printLetterBtn.addEventListener('click', () => {
+      window.print();
+    });
+
     fetchBtn.addEventListener('click', async () => {
       const url = urlInput.value.trim();
       if (!url) {
@@ -348,7 +536,7 @@
       form.reset();
       editIdInput.value = '';
       cancelEditBtn.classList.add('hidden');
-      renderGifts();
+      updateVisibility();
     });
 
     cancelEditBtn.addEventListener('click', () => {
@@ -366,7 +554,7 @@
 
       if (action === 'delete') {
         gifts = gifts.filter((g) => g.id !== id);
-        renderGifts();
+        updateVisibility();
         statusMsg.textContent = 'Regalo eliminado. Recuerda exportar regalos.json.';
       } else if (action === 'edit') {
         const g = gifts.find((item) => item.id === id);
@@ -393,11 +581,10 @@
 
     exitAdminBtn.addEventListener('click', () => {
       history.pushState('', document.title, window.location.pathname + window.location.search);
-      updateAdminVisibility();
+      updateVisibility();
     });
 
-    window.addEventListener('hashchange', updateAdminVisibility);
-    updateAdminVisibility();
+    window.addEventListener('hashchange', updateVisibility);
     loadGifts();
   </script>
 </body>
