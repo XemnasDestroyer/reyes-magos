@@ -46,5 +46,13 @@
     "imagen": "./img/transportin-mascotas.jpg",
     "precio": "",
     "nota": "Revisar título, precio exacto y medidas en Amazon."
+  },
+  {
+    "id": "jayo-filamento-tpu-175",
+    "titulo": "JAYO Filamento TPU Flexible 1.75 mm",
+    "url": "https://www.amazon.es/JAYO-Filamento-TPU-Flexible-1-75/dp/B08BYKJ22J/",
+    "imagen": "./img/tpu.jpg",
+    "precio": "",
+    "nota": "Revisar color, peso de bobina y precio exacto en Amazon."
   }
 ]
