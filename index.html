@@ -88,23 +88,23 @@
         >
           <button
             type="button"
-            id="pill-regalos"
-            role="tab"
-            aria-selected="true"
-            data-view="regalos"
-            class="pill-btn pill-active px-5 py-2 rounded-full text-sm font-semibold transition"
-          >
-            regalos
-          </button>
-          <button
-            type="button"
             id="pill-carta"
             role="tab"
-            aria-selected="false"
+            aria-selected="true"
             data-view="carta"
             class="pill-btn px-5 py-2 rounded-full text-sm font-semibold text-slate-300 hover:text-amber-200 transition"
           >
-            carta
+            Carta
+          </button>
+          <button
+            type="button"
+            id="pill-regalos"
+            role="tab"
+            aria-selected="false"
+            data-view="regalos"
+            class="pill-btn pill-active px-5 py-2 rounded-full text-sm font-semibold transition"
+          >
+            Regalos
           </button>
         </div>
       </div>
@@ -210,10 +210,10 @@
     </div>
 
     <!-- Apartado 1: Cuadrícula de regalos -->
-    <main id="view-regalos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></main>
+    <main id="view-regalos" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></main>
 
     <!-- Apartado 2: Carta a los Reyes Magos -->
-    <section id="view-carta" class="hidden">
+    <section id="view-carta">
       <article class="carta-paper glass max-w-3xl mx-auto rounded-3xl p-7 sm:p-11 shadow-2xl">
         <div class="flex items-center justify-between gap-4 border-b border-amber-400/20 pb-5 mb-6">
           <div>
