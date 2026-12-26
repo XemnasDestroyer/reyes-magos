@@ -92,7 +92,7 @@
             role="tab"
             aria-selected="true"
             data-view="carta"
-            class="pill-btn px-5 py-2 rounded-full text-sm font-semibold text-slate-300 hover:text-amber-200 transition"
+            class="pill-btn pill-active px-5 py-2 rounded-full text-sm font-semibold transition"
           >
             Carta
           </button>
@@ -102,7 +102,7 @@
             role="tab"
             aria-selected="false"
             data-view="regalos"
-            class="pill-btn pill-active px-5 py-2 rounded-full text-sm font-semibold transition"
+            class="pill-btn px-5 py-2 rounded-full text-sm font-semibold text-slate-300 hover:text-amber-200 transition"
           >
             Regalos
           </button>
@@ -226,14 +226,15 @@
         </div>
 
         <p contenteditable="true" class="text-slate-200 leading-relaxed mb-5 outline-none focus:ring-1 focus:ring-amber-400/40 rounded-lg px-1">
-          Este año me he portado bastante bien y os dejo por aquí mis ideas de regalos, con sus notas y referencias por si Sus Majestades necesitan una pista:
+          Madre mia reyes. No sé ni por donde empezar de lo bueno que he sido. Cada año me supero más, miedo me da lo que va a ser de mi el año que viene al ritmo que voy.
+          Siguiendo la curva que llevo, perfectamente podría llegar a presidente del gobierno en 2027. Pero bueno, no nos despistemos con mi grandeza y trabajo espectacular.
+          No dejemos que el hecho de que me haya graduado de la ingeniería tras, unicamente, 10 años. O de que haya conseguido mi primer trabajo cobrando una locura y TELETRABAJANDO.
+          O de que haya creado una red neuronal que detecta tumores, y, por supuesto, el paper del sistema linfático. No dejemos que todo eso nos despiste de lo que de verdad cuenta.
+          Mis regalos. Os he dejado abajo la lista que he redactado. Además, os he facilitado un listado de enlaces al que podéis acceder desde la parte superior. Más fácil no lo puedo poner.
+          Ale, ahí os quedáis.:
         </p>
 
         <ul id="carta-list" class="space-y-3 mb-6"></ul>
-
-        <p contenteditable="true" class="text-slate-200 leading-relaxed mb-6 outline-none focus:ring-1 focus:ring-amber-400/40 rounded-lg px-1">
-          Muchas gracias por el viaje, por los camellos y por traer lo que buenamente podáis.
-        </p>
 
         <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-amber-400/20">
           <p class="font-display text-amber-200 text-lg">Con cariño,</p>
@@ -265,7 +266,7 @@
 
   <script>
     let gifts = [];
-    let currentView = 'regalos';
+    let currentView = 'carta';
 
     const adminBadge = document.getElementById('admin-badge');
     const adminPanel = document.getElementById('admin-panel');
