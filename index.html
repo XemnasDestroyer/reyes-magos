@@ -158,7 +158,6 @@
   </div>
 
   <script>
-    const isAdmin = window.location.hash === '#admin';
     let gifts = [];
 
     const adminBadge = document.getElementById('admin-badge');
@@ -177,4 +176,229 @@
     const noteInput = document.getElementById('gift-note');
     const fetchBtn = document.getElementById('fetch-preview-btn');
     const cancelEditBtn = document.getElementById('cancel-edit-btn');
-    const exportBtn = document.getElementById('
+    const exportBtn = document.getElementById('export-btn');
+    const exitAdminBtn = document.getElementById('exit-admin-btn');
+
+    function updateAdminVisibility() {
+      const active = window.location.hash === '#admin';
+      adminBadge.classList.toggle('hidden', !active);
+      adminPanel.classList.toggle('hidden', !active);
+      renderGifts();
+    }
+
+    async function autoFetchMissingPreviews() {
+      for (const gift of gifts) {
+        if (gift.imagen || !gift.url) continue;
+        try {
+          const res = await fetch(`https://api.microlink.io?url=${encodeURIComponent(gift.url)}`);
+          const json = await res.json();
+          if (json.status === 'success' && json.data && json.data.image && json.data.image.url) {
+            gift.imagen = json.data.image.url;
+            renderGifts();
+          }
+        } catch {
+          // Si la tienda bloquea la previa, se mantiene el icono por defecto
+        }
+      }
+    }
+
+    async function loadGifts() {
+      try {
+        const res = await fetch(`./regalos.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('No se encontró regalos.json');
+        const data = await res.json();
+        gifts = Array.isArray(data) ? data : [];
+      } catch (err) {
+        gifts = [];
+        console.warn('Cargando lista vacía:', err.message);
+      } finally {
+        loadingState.classList.add('hidden');
+        renderGifts();
+        autoFetchMissingPreviews();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getDomain(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch {
+        return 'Enlace';
+      }
+    }
+
+    function renderGifts() {
+      const adminMode = window.location.hash === '#admin';
+      giftsGrid.innerHTML = '';
+
+      if (gifts.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      gifts.forEach((gift) => {
+        const card = document.createElement('article');
+        card.className = 'glass card-hover rounded-2xl overflow-hidden flex flex-col';
+
+        const imgHtml = gift.imagen
+          ? `<img src="${escapeHtml(gift.imagen)}" alt="${escapeHtml(gift.titulo)}" class="w-full h-52 object-cover bg-slate-900" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+             <div class="hidden w-full h-52 items-center justify-center bg-slate-900/90 text-amber-300/70 text-4xl">🎁</div>`
+          : `<div class="w-full h-52 flex items-center justify-center bg-slate-900/90 text-amber-300/70 text-4xl">🎁</div>`;
+
+        const priceHtml = gift.precio
+          ? `<span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 text-xs font-semibold shrink-0">${escapeHtml(gift.precio)}</span>`
+          : '';
+
+        const noteHtml = gift.nota
+          ? `<p class="text-slate-300 text-sm mt-2 leading-relaxed">${escapeHtml(gift.nota)}</p>`
+          : '';
+
+        const adminActionsHtml = adminMode
+          ? `<div class="flex gap-2 mt-3 pt-3 border-t border-slate-700/70">
+               <button data-action="edit" data-id="${escapeHtml(gift.id)}" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium transition">Editar</button>
+               <button data-action="delete" data-id="${escapeHtml(gift.id)}" class="flex-1 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/70 text-xs text-red-200 font-medium transition">Eliminar</button>
+             </div>`
+          : '';
+
+        card.innerHTML = `
+          <a href="${escapeHtml(gift.url)}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden">
+            ${imgHtml}
+          </a>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-medium truncate">${escapeHtml(getDomain(gift.url))}</span>
+              ${priceHtml}
+            </div>
+            <h3 class="text-base font-semibold text-white leading-snug">
+              <a href="${escapeHtml(gift.url)}" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition">
+                ${escapeHtml(gift.titulo)}
+              </a>
+            </h3>
+            ${noteHtml}
+            <div class="mt-auto pt-4">
+              <a href="${escapeHtml(gift.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center w-full py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 text-sm font-medium transition">
+                Ver en la tienda ↗
+              </a>
+              ${adminActionsHtml}
+            </div>
+          </div>
+        `;
+
+        giftsGrid.appendChild(card);
+      });
+    }
+
+    fetchBtn.addEventListener('click', async () => {
+      const url = urlInput.value.trim();
+      if (!url) {
+        statusMsg.textContent = 'Pega primero un enlace.';
+        return;
+      }
+      fetchBtn.disabled = true;
+      fetchBtn.textContent = 'Buscando...';
+      statusMsg.textContent = '';
+
+      try {
+        const res = await fetch(`https://api.microlink.io?url=${encodeURIComponent(url)}`);
+        const json = await res.json();
+        if (json.status === 'success' && json.data) {
+          if (json.data.title && !titleInput.value) titleInput.value = json.data.title;
+          if (json.data.image && json.data.image.url) imageInput.value = json.data.image.url;
+          statusMsg.textContent = 'Vista previa completada. Revisa los campos.';
+        } else {
+          statusMsg.textContent = 'No se pudo obtener previa automática; rellena los campos a mano.';
+        }
+      } catch {
+        statusMsg.textContent = 'Error al conectar con el servicio de previa. Rellena a mano.';
+      } finally {
+        fetchBtn.disabled = false;
+        fetchBtn.textContent = 'Obtener vista previa';
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = editIdInput.value || `regalo-${Date.now()}`;
+      const newGift = {
+        id,
+        titulo: titleInput.value.trim(),
+        url: urlInput.value.trim(),
+        imagen: imageInput.value.trim(),
+        precio: priceInput.value.trim(),
+        nota: noteInput.value.trim()
+      };
+
+      if (editIdInput.value) {
+        gifts = gifts.map((g) => (g.id === id ? newGift : g));
+        statusMsg.textContent = 'Regalo actualizado. Recuerda exportar regalos.json.';
+      } else {
+        gifts.unshift(newGift);
+        statusMsg.textContent = 'Regalo añadido. Recuerda exportar regalos.json.';
+      }
+
+      form.reset();
+      editIdInput.value = '';
+      cancelEditBtn.classList.add('hidden');
+      renderGifts();
+    });
+
+    cancelEditBtn.addEventListener('click', () => {
+      form.reset();
+      editIdInput.value = '';
+      cancelEditBtn.classList.add('hidden');
+      statusMsg.textContent = '';
+    });
+
+    giftsGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+
+      if (action === 'delete') {
+        gifts = gifts.filter((g) => g.id !== id);
+        renderGifts();
+        statusMsg.textContent = 'Regalo eliminado. Recuerda exportar regalos.json.';
+      } else if (action === 'edit') {
+        const g = gifts.find((item) => item.id === id);
+        if (!g) return;
+        editIdInput.value = g.id;
+        urlInput.value = g.url || '';
+        titleInput.value = g.titulo || '';
+        priceInput.value = g.precio || '';
+        imageInput.value = g.imagen || '';
+        noteInput.value = g.nota || '';
+        cancelEditBtn.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    exportBtn.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(gifts, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'regalos.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    exitAdminBtn.addEventListener('click', () => {
+      history.pushState('', document.title, window.location.pathname + window.location.search);
+      updateAdminVisibility();
+    });
+
+    window.addEventListener('hashchange', updateAdminVisibility);
+    updateAdminVisibility();
+    loadGifts();
+  </script>
+</body>
+</html>
